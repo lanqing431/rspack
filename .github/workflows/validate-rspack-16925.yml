@@ -1,0 +1,27 @@
+name: Validate Rspack CSS global keyframes
+on:
+  push:
+    branches: ['validate/rspack-16925']
+permissions:
+  contents: read
+jobs:
+  css:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      CARGO_BUILD_JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '8587687bb470a38732fadd1ae22bb77829170b59'
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: rustup show active-toolchain
+      - run: cargo test --locked -p css-module-lexer
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:cli:dev
+      - run: pnpm --dir tests/rspack-test run test -t 'configCases/css'
